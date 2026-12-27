@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout lab · QA Harness</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+<header><strong>◈ &nbsp; QA Harness</strong><span>Sandbox · No real payments</span></header>
+<main>
+<h1>Checkout lab</h1>
+<p>Run a simulated purchase and inspect the receipt.</p>
+<form>
+<section>
+<div class="product"><div class="cover" aria-hidden="true">FIELD<br>NOTES</div>
+<div><h2 id="product">Loading…</h2><span id="price"></span></div></div>
+<label>Quantity <input name="quantity" type="number" min="1" max="5" required value="1"></label>
+<label>Coupon <input name="coupon" placeholder="SAVE10" maxlength="20" autocomplete="off"></label>
+<small>Use SAVE10 for 10% off.</small>
+<label>Payment response<select name="payment"><option value="approve">Approve</option><option value="decline">Decline</option></select></label>
+<label>Test scenario<select name="scenario"></select></label>
+<button disabled>Place order</button>
+</section>
+<section aria-live="polite">
+<h2>Receipt</h2>
+<p id="status">Waiting for checkout</p>
+<dl>
+<dt>Subtotal</dt><dd id="subtotal">—</dd>
+<dt>Discount</dt><dd id="discount">—</dd>
+<dt>Total</dt><dd id="total">—</dd>
+</dl>
+<a id="order" hidden target="_blank" rel="noopener">View stored order ↗</a>
+</section>
+</form></main></html>
