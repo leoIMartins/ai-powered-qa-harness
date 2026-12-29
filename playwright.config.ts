@@ -5,4 +5,5 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   forbidOnly: true,
+  use: { browserName: 'chromium' },
 })
