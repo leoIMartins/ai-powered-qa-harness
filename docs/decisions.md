@@ -13,9 +13,15 @@
 - **Keep development tools separate from startup.** Lock npm development dependencies and run strict TypeScript checks without emitting a build. Restrict TypeScript to erasable syntax so Node can still run the source directly.
 - **Run checks sequentially.** Separate type checking, ESLint, Prettier and unit tests keep failures easy to diagnose and reduce peak memory use. Playwright discovery is scoped to tests/ to keep Node unit tests independent. Disable retries and reject focused tests.
 
+## Adopted in milestone 2.2
+
+- **Isolate storage per worker.** Run the existing server from a unique temporary directory with a copy of public/. SQLite creates data/store.sqlite there. Reusing one process per worker limits startup cost. Tests use their own receipt IDs and compare row counts through a read-only connection scoped to each test.
+- **Verify startup before probing health.** Use loopback port 4100 plus the Playwright parallel index. Wait for the child process to report its listening URL before checking the HTTP status and JSON from /health. This prevents a healthy service on an occupied port from satisfying setup. Keep the startup message in sync with the server. Concurrent local runs targeting the same port fail explicitly.
+- **Clean up owned resources.** Wait for the child to close before removing its temporary directory so Windows can release SQLite file handles. Keep the infrastructure checks separate from static and unit checks because they require loopback access.
+- **Keep expectations in tests.** The factory returns a fresh payload. API actions return Playwright responses so each test can assert status, body and side effects independently.
+
 ## Proposed for remaining Phase 2 milestones
 
 - **Prefer API coverage for combinations and Chromium for journeys.** This keeps local memory use low. Use one worker locally and parallelize independent jobs in CI.
-- **Isolate storage per worker.** The server resolves both public/ and data/ from its working directory. A temporary working directory avoids a production code change. A read-only row count before and after an isolated request detects silent writes that a null response ID cannot exclude. Keep this schema dependency in a small fixture.
 - **Separate regression and experiments.** A normal gate should report regressions clearly. A separate run must expose genuine business-rule failures under injection and preserve the failure status and evidence.
 - **Restrict evidence before AI evaluation.** Raw reports may contain the answer in a test title, selector, request, catalog or screenshot. Limit future evaluators to sanitized inputs and keep scoring labels under separate control.

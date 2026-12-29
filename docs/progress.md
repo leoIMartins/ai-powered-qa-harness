@@ -26,4 +26,12 @@ Started from merged baseline `e3fd463`. Added a Node 24 version file, npm lockfi
 - `npm run check` passed type checking, lint, formatting and all five unit tests with zero skips. No existing type errors surfaced.
 - Playwright 1.66.1 loaded the configuration. Discovery reported no tests because this milestone includes no Playwright specs. No browser suite ran.
 
-The next planned step is [2.2](roadmap.md), covering isolated server infrastructure, fixtures and data factories. Docker execution remains unverified.
+## 2026-12-29 | Milestone 2.2 — Test infrastructure and data management
+
+Started from merged baseline `3a210a0`. Added worker-owned checkout servers, temporary SQLite storage, read-only order counts, shared Playwright fixtures, checkout API actions and a request factory. No application changes or new dependencies.
+
+- On Windows with Node 24.24.0, `npm run check` passed static checks and all five unit tests.
+- The initial sandbox run blocked loopback access with EACCES. With local access, `npm run test:infra` passed all three checks twice consecutively using one worker. The developer database hash stayed unchanged and no temporary checkout directories remained after either run.
+- Verified that a second server on the occupied port failed with EADDRINUSE while the first remained healthy. A separate failure-path check verified static HTML delivery, temporary database cleanup after a thrown error and immediate reuse of the port.
+
+Next planned step is [2.3](roadmap.md), risk-based API coverage. Docker execution remains unverified.
