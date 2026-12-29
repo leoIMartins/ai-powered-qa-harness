@@ -29,7 +29,7 @@ The checks run sequentially to limit memory use. You can also run them individua
 | --- | --- |
 | `npm run typecheck` | Check TypeScript sources, tests and Playwright configuration without emitting files. |
 | `npm run lint` | Check TypeScript and JavaScript with ESLint. Warnings fail the check. |
-| `npm run format:check` | Check JS, TS and project configuration formatting without writing files. |
+| `npm run format:check` | Check JS, TS, workflow YAML and project configuration formatting without writing files. |
 | `npm test` | Run the checkout unit tests with Node. |
 
 Use `npm run format` to apply Prettier and review the diff.
@@ -90,6 +90,28 @@ After installing the Chromium Headless Shell, run these commands from the reposi
 
 Use `npm run check` separately for static checks and Node unit tests. The default `npx playwright test` uses the same discovery rules as regression.
 
+## GitHub Actions
+
+[Checkout quality](.github/workflows/quality.yml) runs on pull requests targeting `main` and pushes to `main`. Each job that runs the project uses Ubuntu 24.04, the Node version in `.node-version` and a clean `npm ci` install.
+
+1. `npm run check` runs static checks and unit tests.
+2. After those checks pass, three independent jobs run `npm run test:infra`, `npm run test:api` and `npm run test:e2e` in parallel. Only the E2E job installs Chromium. Smoke cases run once as part of their suites.
+3. **Quality gate** requires success from both the initial checks and the regression matrix. A failed matrix job leaves the other suites running so reviewers can inspect all available reports.
+
+To reproduce the normal gate locally, use the Windows setup above, then run `npm run check` and `npm run test:regression` sequentially.
+
+### Reviewing a run
+
+Open the workflow run in GitHub Actions. Download the relevant `report-<suite>-<attempt>` artifact and extract the entire archive. From the project root, point Playwright at the extracted directory containing `index.html`.
+
+```powershell
+npx playwright show-report "C:\path\to\extracted-report"
+```
+
+Normal reports have a seven-day retention period. CI uploads only the HTML report directory, which includes failure attachments. A setup failure before Playwright starts may leave only the job log.
+
+Once the first remote run is verified, a repository administrator can require **Quality gate** in the rules for `main`. The workflow supplies the check. Merge enforcement depends on the repository settings.
+
 ## Fault experiments
 
 Run the [experiments](tests/experiments/checkout.spec.ts) explicitly. The default configuration excludes this directory. Each experiment verifies the selected input, then applies the original business expectations to the browser, response and order count.
@@ -101,6 +123,8 @@ npm run report:experiments
 
 With both faults active in their respective cases, Playwright reports **two failures and exits with code 1**. Check the actual mismatches in the report. A setup error or timeout alone does not demonstrate detection.
 
+After the [Fault experiments workflow](.github/workflows/fault-experiments.yml) reaches the default branch, open **Actions → Fault experiments → Run workflow** and select the branch to inspect. This manual workflow runs both cases and preserves the failed status. The `report-experiments-<attempt>` artifact is retained for three days. Keep this workflow outside required merge checks.
+
 | Run one case | Evidence of the rule violation |
 | --- | --- |
 | `npm run test:experiments -- --grep "@BR-02"` | Discount is 800 instead of 400 cents. The UI shows $32.00 instead of $36.00. |
@@ -110,7 +134,7 @@ With both faults active in their respective cases, Playwright reports **two fail
 
 Playwright writes HTML to `playwright-report/normal/` or `playwright-report/experiments/`. The matching `test-results/normal/` and `test-results/experiments/` directories hold failure traces and browser screenshots. Open a failed case in its report to inspect the trace and attachments. Each run replaces the previous output **in its own group**, including filtered runs. Copy evidence outside the repository before rerunning the same group if you need a history.
 
-Each completed experiment checkout also writes `checkout-observation.json` with selected inputs, HTTP status, amounts in cents, approval, presence of an order ID and the change in row count. Keep raw reports, paths, traces and screenshots local. They can disclose the injected condition. Review the observation fields before any future evaluation and follow the [evaluation boundary](docs/architecture.md#future-evaluation-boundary).
+Each completed experiment checkout also writes `checkout-observation.json` with selected inputs, HTTP status, amounts in cents, approval, presence of an order ID and the change in row count. Treat local and CI reports as human review material. Use only synthetic data in CI. Report paths, traces and screenshots can disclose the injected condition. Review the observation fields before any future evaluation and follow the [evaluation boundary](docs/architecture.md#future-evaluation-boundary).
 
 ## Reproduce the defects manually
 
@@ -138,7 +162,7 @@ With Docker running, stop the local server and run `docker compose up --build`. 
 ## Incremental roadmap
 
 1. **Delivered** — storefront, checkout API, SQLite, optional container and architecture.
-2. **In progress** — development checks, Playwright UI and API coverage, CI and one local worker.
+2. **Implemented locally** — development checks, Playwright UI and API coverage, isolated experiments and GitHub Actions. See [progress](docs/progress.md) for remote verification.
 3. Requirements analysis and risk-based planning.
 4. Test generation and review.
 5. Failure analysis and bug reports.

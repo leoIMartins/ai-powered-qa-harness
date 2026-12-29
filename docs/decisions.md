@@ -39,6 +39,9 @@
 - **Separate evidence by run type.** Use distinct normal and experiment directories for both HTML and raw results. Keep the latest run per group to bound disk usage. Capture screenshots on UI failures and retain traces on failure. A normal rerun must preserve the experiment artifacts.
 - **Limit the observation fields.** Record business inputs, response values and the change in order count. Omit the simulation mode, expected label and actual order ID. Keep the full report and its attachments under human control because filenames, source snippets, UI and network traffic can reveal the answer.
 
-## Proposed for milestone 2.6
+## Adopted in milestone 2.6
 
-- **Parallelize independent jobs in CI.** Keep local execution at one worker to limit memory use.
+- **Run inexpensive checks first.** Reuse `npm run check` before starting the infrastructure, API and E2E jobs. Each matrix entry gets a separate runner, server and SQLite file. One worker per runner keeps local and CI behavior aligned. The full suites already include smoke coverage.
+- **Expose one stable merge check.** Run the final gate even when a dependency fails or is skipped. Require explicit success from both dependencies. Disable matrix fail-fast so a failure in one suite does not cancel evidence collection in another.
+- **Keep fault injection manual.** Use a separate dispatch-only workflow with no dependency from the quality gate. Preserve the experiment exit status and upload its HTML report after assertion failures.
+- **Bound access and retention.** Pin official actions by commit, request read-only repository contents and disable persisted checkout credentials. No project secrets are required. Upload only the suite report with its attachments. Seven days allow routine PR review. Three days limit exposure of experiment details. Use run attempt numbers to distinguish reruns.

@@ -1,0 +1,74 @@
+name: Checkout quality
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Static checks and unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  regression:
+    name: Playwright (${{ matrix.suite }})
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [infra, api, e2e]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium Headless Shell
+        if: matrix.suite == 'e2e'
+        run: npx playwright install --with-deps --only-shell chromium
+      - id: tests
+        run: npm run test:${{ matrix.suite }}
+      - name: Upload Playwright report
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-${{ matrix.suite }}-${{ github.run_attempt }}
+          path: playwright-report/normal/
+          if-no-files-found: error
+          retention-days: 7
+
+  gate:
+    name: Quality gate
+    needs: [checks, regression]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require successful checks and all regression jobs
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          REGRESSION: ${{ needs.regression.result }}
+        run: |
+          echo "Checks = $CHECKS, regression = $REGRESSION"
+          test "$CHECKS" = success
+          test "$REGRESSION" = success
