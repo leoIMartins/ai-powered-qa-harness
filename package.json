@@ -10,6 +10,7 @@
     "start": "node src/server.ts",
     "test": "node --test src/checkout.test.ts",
     "test:infra": "playwright test tests/infrastructure",
+    "test:api": "playwright test tests/api",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write \"**/*.{js,ts}\" package.json tsconfig.json .prettierrc",
