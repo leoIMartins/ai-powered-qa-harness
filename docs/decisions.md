@@ -26,8 +26,14 @@
 - **Select tests by risk and rule.** Each API case has one priority tag. Business cases also carry the relevant BR identifiers. The API command targets only tests/api so normal runs stay separate from infrastructure checks and future fault experiments.
 - **Keep valid checkout actions typed.** Use the raw Playwright request fixture for missing fields, invalid types and malformed bodies. This exercises the HTTP boundary without widening the factory types or bypassing type checks.
 
+## Adopted in milestone 2.4
+
+- **Run Chromium headless with one local worker.** Install only the shell for the default browser run. The checkout page fixture requests a browser only when a test needs it. API and infrastructure runs still work without a browser installation.
+- **Keep navigation and locators in the Page Object.** Use accessible roles and labels for controls and stable IDs for unlabelled output values. The UI action reuses the request factory to enter raw user input. The application handles coupon normalization.
+- **Verify browser-specific outcomes.** Use Playwright assertions for rendered amounts and link visibility. Compare the new tab's receipt with the actual checkout response to detect stale links. Check the invalid field and focus instead of matching localized browser validation messages.
+
 ## Proposed for remaining Phase 2 milestones
 
-- **Prefer API coverage for combinations and Chromium for journeys.** This keeps local memory use low. Use one worker locally and parallelize independent jobs in CI.
+- **Parallelize independent jobs in CI.** Keep local execution at one worker to limit memory use.
 - **Separate regression and experiments.** A normal gate should report regressions clearly. A separate run must expose genuine business-rule failures under injection and preserve the failure status and evidence.
 - **Restrict evidence before AI evaluation.** Raw reports may contain the answer in a test title, selector, request, catalog or screenshot. Limit future evaluators to sanitized inputs and keep scoring labels under separate control.

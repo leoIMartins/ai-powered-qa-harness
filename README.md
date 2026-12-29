@@ -64,6 +64,20 @@ npm run test:api -- --grep "@BR-05"
 
 For two notebooks with SAVE10, the expected subtotal, discount and total are 4000, 400 and 3600 cents. Approved submissions must add exactly one row and return a receipt that matches the stored snapshot. Declined and invalid submissions must leave the row count unchanged.
 
+## Web E2E regression
+
+After `npm ci`, install the Chromium Headless Shell once and repeat the install when the Playwright version changes. Run the full browser suite or select the critical journeys.
+
+```powershell
+npx playwright install --only-shell chromium
+npm run test:e2e
+npm run test:e2e -- --grep "@P0"
+```
+
+The [checkout tests](tests/e2e/checkout.spec.ts) cover catalog defaults, full price, coupon normalization, the receipt opened in a new tab and a decline after approval. The [validation tests](tests/e2e/validation.spec.ts) cover coupon correction and native quantity constraints. Each test gets a fresh browser context and uses the worker's temporary checkout server. No manual startup is required.
+
+Use the [CheckoutPage](tests/pages/checkout-page.ts) fixture for controls and navigation. The [placeOrder action](tests/actions/checkout-ui.ts) fills and submits the form using the shared factory. Keep expected amounts and business outcomes in the specs.
+
 ## Reproduce the defects
 
 Choose two notebooks and enter SAVE10. Keep both values for all four runs.

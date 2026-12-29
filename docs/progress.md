@@ -42,4 +42,13 @@ Started from merged baseline `12036c1`. Added 26 API cases covering BR-01 throug
 - All 26 API cases passed individually in separate Playwright runs. The combined run passed all 29 API and infrastructure tests using one worker and zero retries.
 - Verified the README filters for `@P0` (3 cases) and `@BR-05` (18 cases). The developer database hash stayed unchanged and no temporary checkout directories remained.
 
-Next planned step is [2.4](roadmap.md), browser journeys in Chromium. Docker execution remains unverified.
+## 2026-12-29 | Milestone 2.4 — Web E2E automation
+
+Started from merged baseline `7496e74`. Added a checkout Page Object, a reusable form action and a test-scoped page fixture. Nine Chromium cases cover BR-01 through BR-05 across checkout and validation. No application changes or new npm dependencies.
+
+- Installed Chromium Headless Shell build 1260 for Playwright 1.66.1 on Windows. All nine browser tests passed. Filtering by `@P0` ran both critical journeys successfully.
+- Verified that the UI sent SAVE10 after trimming and uppercasing the input. The new tab matched the submitted order ID and receipt. A decline after approval removed access to the previous receipt link from the form and left the order count unchanged.
+- The combined Playwright run passed 38 tests with one worker and zero retries (26 API, 9 browser, 3 infrastructure). On Node 24.24.0, `npm run check` passed type checking, lint, formatting and all five unit tests.
+- The developer database hash stayed unchanged and no temporary checkout directories remained.
+
+Next planned step is [2.5](roadmap.md), suite selection, reporting and isolated fault experiments. Docker execution remains unverified.
