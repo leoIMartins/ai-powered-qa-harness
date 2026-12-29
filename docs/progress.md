@@ -59,4 +59,20 @@ Started from merged baseline `afe7279`. Added explicit smoke and regression comm
 - Ran each experiment alone and then both together. Each invocation exited with code 1. BR-02 showed 800 cents off and a 3200-cent total instead of 400 and 3600. BR-04 returned 201 instead of 402, confirmed the order and persisted one row after a decline.
 - Verified both HTML reports, two failure screenshots, two traces with network data and two observation JSON files. The reports recorded zero skips and zero flaky cases. All 44 experiment files retained the same hashes through the final normal rerun. The developer database hash was unchanged.
 
-Next planned step is [2.6](roadmap.md), GitHub Actions and quality gates. Docker execution remains unverified.
+## 2026-12-29 | Milestone 2.6 — GitHub Actions and quality gates
+
+Started from merged baseline `7cf4b86`. Added automatic [checkout quality](../.github/workflows/quality.yml) and manual [fault experiments](../.github/workflows/fault-experiments.yml) workflows. Included workflow YAML in the existing formatting commands. No application, test expectation or dependency changes.
+
+### Verified locally
+
+- Both workflows passed actionlint 1.7.12. The final Bash check accepted only the successful pair across all 16 combinations of success, failure, cancellation and skipped results. This verified the script locally, without simulating GitHub scheduling.
+- On Windows with Node 24.24.0, a clean temporary copy passed `npm ci` and `npm run check` including five unit tests. With CI mode enabled, the three suite commands passed sequentially (3 infrastructure, 26 API and 9 E2E). Their test IDs matched all 38 normal cases exactly once, including four smoke cases and excluding both experiments.
+- The manual workflow's test command returned 1 for BR-02 and BR-04. Inspected the local HTML reports and confirmed two screenshots, two traces and two observation files in the experiment report. A scan of report text and archive entries found no common credential patterns.
+
+### Pending remote verification
+
+1. On an authorized PR to `main`, verify the initial checks, the three matrix jobs, the final gate and the downloadable reports. Confirm the workflow also runs after merge.
+2. Once the manual workflow is on the default branch, dispatch it separately. Verify both business failures, a failed workflow status and the retained attachments. Confirm the configured seven-day and three-day retention periods in GitHub.
+3. Confirm whether the repository owner has enabled **Quality gate** as a required check. No branch rules were changed.
+
+Docker execution remains unverified. Phase 3 has not started.

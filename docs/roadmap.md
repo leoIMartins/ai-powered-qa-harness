@@ -1,6 +1,6 @@
 # Roadmap
 
-Phase 1 is implemented. Phase 2 milestones 2.1 through 2.5 are complete. See [progress](progress.md) for validation limits. Step 2.6 remains planned. Each later phase requires separate authorization.
+Phase 1 is implemented. Phase 2 milestones 2.1 through 2.5 are complete. Milestone 2.6 is implemented locally and awaits remote verification. See [progress](progress.md) for the remaining checks. Each later phase requires separate authorization.
 
 ## Phase 2 milestones
 
