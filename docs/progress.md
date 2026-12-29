@@ -18,4 +18,12 @@ Reviewed baseline `8d91a1b`, including source, browser assets, documentation, ig
 - The application uses TypeScript on the server and plain JavaScript in the browser. There is no static checking, Playwright suite or CI workflow yet. The five unit tests cover the simulator, including its faults.
 - Docker CLI was unavailable. Only the Dockerfile and Compose configuration were reviewed. Build, health check, checkout and volume persistence across container recreation remain unverified.
 
-Next step is owner review of the [Phase 2 proposal](roadmap.md). Implementation has not started.
+## 2026-12-29 | Milestone 2.1 — Foundation and code quality
+
+Started from merged baseline `e3fd463`. Added a Node 24 version file, npm lockfile, strict no-emit TypeScript checks, ESLint, Prettier and a one-worker Playwright configuration. Prettier reformatted the three existing TypeScript files and the browser script. Business logic, simulated faults and test assertions are unchanged.
+
+- Verified a clean `npm ci` with Node 24.24.0 and npm 11.21.3 on Windows.
+- `npm run check` passed type checking, lint, formatting and all five unit tests with zero skips. No existing type errors surfaced.
+- Playwright 1.66.1 loaded the configuration. Discovery reported no tests because this milestone includes no Playwright specs. No browser suite ran.
+
+The next planned step is [2.2](roadmap.md), covering isolated server infrastructure, fixtures and data factories. Docker execution remains unverified.

@@ -1,8 +1,8 @@
 # Roadmap
 
-Phase 1 is implemented. See [progress](progress.md) for validation limits. Phase 2 is proposed and awaits explicit approval. Each later phase requires separate authorization.
+Phase 1 is implemented. Phase 2 has started with milestone 2.1 complete. See [progress](progress.md) for validation limits. Steps 2.2 through 2.6 remain planned. Each later phase requires separate authorization.
 
-## Phase 2 proposal
+## Phase 2 milestones
 
 Deliver one reviewable increment at a time. Run the existing unit command at each milestone and record results and gaps.
 
