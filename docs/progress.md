@@ -34,4 +34,12 @@ Started from merged baseline `3a210a0`. Added worker-owned checkout servers, tem
 - The initial sandbox run blocked loopback access with EACCES. With local access, `npm run test:infra` passed all three checks twice consecutively using one worker. The developer database hash stayed unchanged and no temporary checkout directories remained after either run.
 - Verified that a second server on the occupied port failed with EADDRINUSE while the first remained healthy. A separate failure-path check verified static HTML delivery, temporary database cleanup after a thrown error and immediate reuse of the port.
 
-Next planned step is [2.3](roadmap.md), risk-based API coverage. Docker execution remains unverified.
+## 2026-12-29 | Milestone 2.3 — Risk-based API coverage
+
+Started from merged baseline `12036c1`. Added 26 API cases covering BR-01 through BR-05 and the HTTP contract. The suite includes 3 P0, 17 P1 and 6 P2 cases. Normal runs keep fault injection disabled. No application changes or new dependencies.
+
+- On Windows with Node 24.24.0, `npm run check` passed static checks and all five unit tests.
+- All 26 API cases passed individually in separate Playwright runs. The combined run passed all 29 API and infrastructure tests using one worker and zero retries.
+- Verified the README filters for `@P0` (3 cases) and `@BR-05` (18 cases). The developer database hash stayed unchanged and no temporary checkout directories remained.
+
+Next planned step is [2.4](roadmap.md), browser journeys in Chromium. Docker execution remains unverified.

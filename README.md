@@ -46,6 +46,24 @@ The local worker starts its own checkout at `127.0.0.1:4100` with zero retries. 
 
 Import `test` and `expect` from [the shared fixtures](tests/fixtures/test.ts). The built-in `request` uses the worker URL. Use [buildCheckout](tests/factories/checkout.factory.ts) for fresh inputs, `checkout.submit(data)` and `checkout.getOrder(id)` for API calls, and `countOrders()` to compare row counts before and after a request. Tests in a worker share its temporary database, so use IDs from your own responses and avoid assumptions about the initial count.
 
+## API regression
+
+Run the full API suite or filter by priority or [business rule](docs/business-rules.md). The suite uses the same isolated worker as the infrastructure checks. It never enables simulated faults.
+
+```powershell
+npm run test:api
+npm run test:api -- --grep "@P0"
+npm run test:api -- --grep "@BR-05"
+```
+
+| Priority | Coverage | Tests |
+| --- | --- | --- |
+| `@P0` | Discount applied once, payment refusal, distinct retrievable orders for repeated submissions | [Checkout](tests/api/checkout.spec.ts) |
+| `@P1` | Full price at both quantity limits, invalid values, wrong types and missing fields | [Checkout](tests/api/checkout.spec.ts), [Validation](tests/api/validation.spec.ts) |
+| `@P2` | Health, catalog, missing orders, malformed JSON, oversized requests and unsupported media types | [HTTP contract](tests/api/http.spec.ts) |
+
+For two notebooks with SAVE10, the expected subtotal, discount and total are 4000, 400 and 3600 cents. Approved submissions must add exactly one row and return a receipt that matches the stored snapshot. Declined and invalid submissions must leave the row count unchanged.
+
 ## Reproduce the defects
 
 Choose two notebooks and enter SAVE10. Keep both values for all four runs.

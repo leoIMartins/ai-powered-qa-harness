@@ -20,6 +20,12 @@
 - **Clean up owned resources.** Wait for the child to close before removing its temporary directory so Windows can release SQLite file handles. Keep the infrastructure checks separate from static and unit checks because they require loopback access.
 - **Keep expectations in tests.** The factory returns a fresh payload. API actions return Playwright responses so each test can assert status, body and side effects independently.
 
+## Adopted in milestone 2.3
+
+- **Derive expectations from business rules.** Use explicit amounts in cents independent of the checkout implementation. Verify the response, stored snapshot and change in row count to catch silent writes and duplicate orders.
+- **Select tests by risk and rule.** Each API case has one priority tag. Business cases also carry the relevant BR identifiers. The API command targets only tests/api so normal runs stay separate from infrastructure checks and future fault experiments.
+- **Keep valid checkout actions typed.** Use the raw Playwright request fixture for missing fields, invalid types and malformed bodies. This exercises the HTTP boundary without widening the factory types or bypassing type checks.
+
 ## Proposed for remaining Phase 2 milestones
 
 - **Prefer API coverage for combinations and Chromium for journeys.** This keeps local memory use low. Use one worker locally and parallelize independent jobs in CI.
