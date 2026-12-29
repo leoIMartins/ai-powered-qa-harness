@@ -32,7 +32,19 @@ The checks run sequentially to limit memory use. You can also run them individua
 | `npm run format:check` | Check JS, TS and project configuration formatting without writing files. |
 | `npm test` | Run the checkout unit tests with Node. |
 
-Use `npm run format` to apply Prettier and review the diff. Playwright is configured for one worker and zero retries. No Playwright specs or browser installation are required for this milestone. See the [roadmap](docs/roadmap.md) for upcoming suites.
+Use `npm run format` to apply Prettier and review the diff.
+
+## Test infrastructure
+
+Run the Playwright infrastructure checks separately from `npm run check`. They require local loopback access. No browser installation, Docker or manual server startup is needed.
+
+```powershell
+npm run test:infra
+```
+
+The local worker starts its own checkout at `127.0.0.1:4100` with zero retries. The development server can keep running on port 3000. If port 4100 is occupied, setup fails with `EADDRINUSE` and leaves the existing service alone.
+
+Import `test` and `expect` from [the shared fixtures](tests/fixtures/test.ts). The built-in `request` uses the worker URL. Use [buildCheckout](tests/factories/checkout.factory.ts) for fresh inputs, `checkout.submit(data)` and `checkout.getOrder(id)` for API calls, and `countOrders()` to compare row counts before and after a request. Tests in a worker share its temporary database, so use IDs from your own responses and avoid assumptions about the initial count.
 
 ## Reproduce the defects
 
