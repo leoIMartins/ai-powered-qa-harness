@@ -32,8 +32,13 @@
 - **Keep navigation and locators in the Page Object.** Use accessible roles and labels for controls and stable IDs for unlabelled output values. The UI action reuses the request factory to enter raw user input. The application handles coupon normalization.
 - **Verify browser-specific outcomes.** Use Playwright assertions for rendered amounts and link visibility. Compare the new tab's receipt with the actual checkout response to detect stale links. Check the invalid field and focus instead of matching localized browser validation messages.
 
-## Proposed for remaining Phase 2 milestones
+## Adopted in milestone 2.5
+
+- **Tag existing tests for smoke.** Four API and UI checks exercise approval and decline. Keep risk priority independent of smoke membership so slower critical cases can remain in full regression.
+- **Select fault experiments explicitly.** The default configuration excludes the experiments directory. A separate configuration discovers only those tests. Both use one worker and zero retries. Verify the submitted scenario before checking the result. Soft assertions collect multiple violations while keeping the test failed and the exit code nonzero.
+- **Separate evidence by run type.** Use distinct normal and experiment directories for both HTML and raw results. Keep the latest run per group to bound disk usage. Capture screenshots on UI failures and retain traces on failure. A normal rerun must preserve the experiment artifacts.
+- **Limit the observation fields.** Record business inputs, response values and the change in order count. Omit the simulation mode, expected label and actual order ID. Keep the full report and its attachments under human control because filenames, source snippets, UI and network traffic can reveal the answer.
+
+## Proposed for milestone 2.6
 
 - **Parallelize independent jobs in CI.** Keep local execution at one worker to limit memory use.
-- **Separate regression and experiments.** A normal gate should report regressions clearly. A separate run must expose genuine business-rule failures under injection and preserve the failure status and evidence.
-- **Restrict evidence before AI evaluation.** Raw reports may contain the answer in a test title, selector, request, catalog or screenshot. Limit future evaluators to sanitized inputs and keep scoring labels under separate control.

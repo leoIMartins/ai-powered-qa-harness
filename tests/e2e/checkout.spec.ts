@@ -39,7 +39,7 @@ test(
 test(
   'checkout normalizes the coupon and opens the matching stored receipt',
   {
-    tag: ['@P0', '@BR-02', '@BR-03'],
+    tag: ['@P0', '@smoke', '@BR-02', '@BR-03'],
   },
   async ({ checkoutPage: ui, page, countOrders }) => {
     const before = countOrders()
@@ -73,7 +73,7 @@ test(
 test(
   'decline after approval removes the previous link and creates no second order',
   {
-    tag: ['@P0', '@BR-03', '@BR-04'],
+    tag: ['@P0', '@smoke', '@BR-03', '@BR-04'],
   },
   async ({ checkoutPage: ui, countOrders }) => {
     const before = countOrders()

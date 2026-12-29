@@ -1,6 +1,6 @@
 # AI-Powered QA Automation Harness
 
-**Phase 2 · Test automation foundation** — a small, deterministic checkout lab for future QA agents. The lab can reproduce two known bugs without external services, real payments or API keys. AI features are planned, not implemented.
+**Phase 2 · Checkout automation** — a small, deterministic checkout lab for future QA agents. The lab can reproduce two known bugs without external services, real payments or API keys. AI features are planned, not implemented.
 
 ## Run locally on Windows
 
@@ -78,7 +78,41 @@ The [checkout tests](tests/e2e/checkout.spec.ts) cover catalog defaults, full pr
 
 Use the [CheckoutPage](tests/pages/checkout-page.ts) fixture for controls and navigation. The [placeOrder action](tests/actions/checkout-ui.ts) fills and submits the form using the shared factory. Keep expected amounts and business outcomes in the specs.
 
-## Reproduce the defects
+## Smoke and regression
+
+After installing the Chromium Headless Shell, run these commands from the repository root. Each test command starts its own server. Run them sequentially.
+
+| Command | Scope |
+| --- | --- |
+| `npm run test:smoke` | Four tests tagged `@smoke` covering approval, saved receipts and decline across the API and UI. |
+| `npm run test:regression` | All normal Playwright tests, including smoke, API, UI and infrastructure checks. |
+| `npm run report` | Serve the most recent normal HTML report locally. Stop with Ctrl+C. |
+
+Use `npm run check` separately for static checks and Node unit tests. The default `npx playwright test` uses the same discovery rules as regression.
+
+## Fault experiments
+
+Run the [experiments](tests/experiments/checkout.spec.ts) explicitly. The default configuration excludes this directory. Each experiment verifies the selected input, then applies the original business expectations to the browser, response and order count.
+
+```powershell
+npm run test:experiments
+npm run report:experiments
+```
+
+With both faults active in their respective cases, Playwright reports **two failures and exits with code 1**. Check the actual mismatches in the report. A setup error or timeout alone does not demonstrate detection.
+
+| Run one case | Evidence of the rule violation |
+| --- | --- |
+| `npm run test:experiments -- --grep "@BR-02"` | Discount is 800 instead of 400 cents. The UI shows $32.00 instead of $36.00. |
+| `npm run test:experiments -- --grep "@BR-04"` | A decline returns 201 instead of 402, exposes an order ID and adds one row instead of zero. |
+
+### Evidence and retention
+
+Playwright writes HTML to `playwright-report/normal/` or `playwright-report/experiments/`. The matching `test-results/normal/` and `test-results/experiments/` directories hold failure traces and browser screenshots. Open a failed case in its report to inspect the trace and attachments. Each run replaces the previous output **in its own group**, including filtered runs. Copy evidence outside the repository before rerunning the same group if you need a history.
+
+Each completed experiment checkout also writes `checkout-observation.json` with selected inputs, HTTP status, amounts in cents, approval, presence of an order ID and the change in row count. Keep raw reports, paths, traces and screenshots local. They can disclose the injected condition. Review the observation fields before any future evaluation and follow the [evaluation boundary](docs/architecture.md#future-evaluation-boundary).
+
+## Reproduce the defects manually
 
 Choose two notebooks and enter SAVE10. Keep both values for all four runs.
 
