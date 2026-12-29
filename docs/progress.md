@@ -51,4 +51,12 @@ Started from merged baseline `7496e74`. Added a checkout Page Object, a reusable
 - The combined Playwright run passed 38 tests with one worker and zero retries (26 API, 9 browser, 3 infrastructure). On Node 24.24.0, `npm run check` passed type checking, lint, formatting and all five unit tests.
 - The developer database hash stayed unchanged and no temporary checkout directories remained.
 
-Next planned step is [2.5](roadmap.md), suite selection, reporting and isolated fault experiments. Docker execution remains unverified.
+## 2026-12-29 | Milestone 2.5 — Suites, reports and fault experiments
+
+Started from merged baseline `afe7279`. Added explicit smoke and regression commands, isolated fault discovery and separate evidence directories. The application and its injected faults are unchanged.
+
+- On Windows with Node 24.24.0, `npm run check` passed static checks and all five unit tests. The four smoke cases passed. Normal regression passed all 38 Playwright cases before and after the experiments.
+- Ran each experiment alone and then both together. Each invocation exited with code 1. BR-02 showed 800 cents off and a 3200-cent total instead of 400 and 3600. BR-04 returned 201 instead of 402, confirmed the order and persisted one row after a decline.
+- Verified both HTML reports, two failure screenshots, two traces with network data and two observation JSON files. The reports recorded zero skips and zero flaky cases. All 44 experiment files retained the same hashes through the final normal rerun. The developer database hash was unchanged.
+
+Next planned step is [2.6](roadmap.md), GitHub Actions and quality gates. Docker execution remains unverified.

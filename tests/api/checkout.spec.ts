@@ -3,24 +3,24 @@ import { test, expect } from '../fixtures/test.ts'
 
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
 
-for (const { title, priority, quantity, coupon, amounts } of [
+for (const { title, tags, quantity, coupon, amounts } of [
   {
     title: 'SAVE10 discounts two notebooks exactly once',
-    priority: '@P0',
+    tags: ['@P0', '@smoke'],
     quantity: 2,
     coupon: 'SAVE10',
     amounts: { subtotal: 4000, discount: 400, total: 3600 },
   },
   {
     title: 'minimum quantity costs full price without a coupon',
-    priority: '@P1',
+    tags: ['@P1'],
     quantity: 1,
     coupon: '',
     amounts: { subtotal: 2000, discount: 0, total: 2000 },
   },
   {
     title: 'maximum quantity costs full price without a coupon',
-    priority: '@P1',
+    tags: ['@P1'],
     quantity: 5,
     coupon: '',
     amounts: { subtotal: 10000, discount: 0, total: 10000 },
@@ -28,7 +28,7 @@ for (const { title, priority, quantity, coupon, amounts } of [
 ] as const) {
   test(
     title,
-    { tag: [priority, '@BR-01', '@BR-02', '@BR-03'] },
+    { tag: [...tags, '@BR-01', '@BR-02', '@BR-03'] },
     async ({ checkout, countOrders }) => {
       const before = countOrders()
       const response = await checkout.submit(buildCheckout({ quantity, coupon }))
@@ -51,7 +51,7 @@ for (const { title, priority, quantity, coupon, amounts } of [
 
 test(
   'declined payment returns no ID and creates no order',
-  { tag: ['@P0', '@BR-04'] },
+  { tag: ['@P0', '@smoke', '@BR-04'] },
   async ({ checkout, countOrders }) => {
     const before = countOrders()
     const response = await checkout.submit(
